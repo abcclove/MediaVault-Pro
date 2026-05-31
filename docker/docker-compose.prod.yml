@@ -1,0 +1,126 @@
+version: "3.9"
+
+# ================================================================
+# MediaVault Pro 生产环境 Docker Compose 配置
+# ================================================================
+#
+# 服务清单：
+#   - mediavault     : MediaVault Pro 主服务
+#   - redis          : Redis 缓存服务
+#   - postgres       : PostgreSQL 数据库服务（可选替代 SQLite）
+#
+# 启动命令：
+#   docker-compose -f docker/docker-compose.prod.yml up -d
+#
+# 环境变量：
+#   复制 .env.example 为 .env 并填入实际值
+
+services:
+  # ─── MediaVault Pro 主服务 ────────────────────────────────────
+  mediavault:
+    image: mediavault-pro:latest
+    container_name: mediavault-pro
+    restart: unless-stopped
+    ports:
+      - "3000:3000"   # Nginx 前端端口
+      - "3001:3001"   # API 服务端口
+    environment:
+      # 基础设施
+      - DATABASE_URL=${DATABASE_URL:-}
+      - REDIS_URL=redis://redis:6379/0
+      # 应用配置
+      - SECRET_KEY=${SECRET_KEY:-change-me-to-a-random-string}
+      - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - HOST=0.0.0.0
+      - PORT=3001
+      - CONFIG_DIR=/config
+      # TMDB
+      - TMDB_API_KEY=${TMDB_API_KEY:-}
+      # 动漫数据源
+      - BANGUMI_ACCESS_TOKEN=${BANGUMI_ACCESS_TOKEN:-}
+      - ANILIST_CLIENT_ID=${ANILIST_CLIENT_ID:-}
+      - ANILIST_CLIENT_SECRET=${ANILIST_CLIENT_SECRET:-}
+      # 音乐数据源
+      - MUSICBRAINZ_APP_NAME=${MUSICBRAINZ_APP_NAME:-MediaVault_Pro}
+      - MUSICBRAINZ_APP_VERSION=${MUSICBRAINZ_APP_VERSION:-1.0}
+      - AUDD_API_KEY=${AUDD_API_KEY:-}
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID:-}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET:-}
+      # 播放器
+      - FFMPEG_PATH=${FFMPEG_PATH:-}
+      - VLC_PATH=${VLC_PATH:-}
+    volumes:
+      # 持久化配置目录（数据库、日志、cookies 等）
+      - mediavault_config:/config
+      # 媒体库挂载（按需调整宿主机路径）
+      - ${MEDIA_LIBRARY_MOVIE:-./media/movies}:/media/movies:ro
+      - ${MEDIA_LIBRARY_TV:-./media/tv}:/media/tv:ro
+      - ${MEDIA_LIBRARY_ANIME:-./media/anime}:/media/anime:ro
+      - ${MEDIA_LIBRARY_MUSIC:-./media/music}:/media/music:ro
+      - ${MEDIA_LIBRARY_SHORTDRAMA:-./media/shortdrama}:/media/shortdrama:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - mediavault_net
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/app/docker/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ─── Redis 缓存服务 ───────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: mediavault-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - mediavault_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ─── PostgreSQL 数据库服务（可选替代 SQLite）──────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: mediavault-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-mediavault}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-mediavault}
+      - POSTGRES_DB=${POSTGRES_DB:-mediavault}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - mediavault_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mediavault} -d ${POSTGRES_DB:-mediavault}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+# ─── 数据卷 ─────────────────────────────────────────────────────
+volumes:
+  mediavault_config:
+    name: mediavault_config
+  redis_data:
+    name: mediavault_redis_data
+  postgres_data:
+    name: mediavault_postgres_data
+
+# ─── 网络配置 ───────────────────────────────────────────────────
+networks:
+  mediavault_net:
+    name: mediavault_net
+    driver: bridge

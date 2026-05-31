@@ -1,0 +1,1 @@
+computed(()=>t=>{const e={target:t.target,rel:t.rel};return t.to?e.to=typeof t.to=="string"?{name:t.to}:t.to:e.href=t.href,e});function n(t){const e=/^#?([a-f\d])([a-f\d])([a-f\d])$/i;t=t.replace(e,(f,a,o,s)=>a+a+o+o+s+s);const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(t);return r?`${parseInt(r[1],16)},${parseInt(r[2],16)},${parseInt(r[3],16)}`:null}export{n as h};

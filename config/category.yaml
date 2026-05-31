@@ -1,0 +1,288 @@
+####### 配置说明 #######
+# 1. 该配置文件用于配置全部 9 种媒体类型的分类策略，配置后程序会按照配置的分类策略名称进行分类，配置文件采用yaml格式，需要严格符合语法规则
+# 2. 配置文件中的一级分类名称：`movie`、`tv`、`anime`、`music`、`short_drama`、`documentary`、`variety`、`ebook`、`comic` 为固定名称不可修改
+#    二级名称同时也是目录名称，会按先后顺序匹配，匹配后程序会按这个名称建立二级目录
+# 3. 支持的分类条件：
+#   `original_language` 语种，具体含义参考下方字典
+#   `production_countries` 国家或地区（电影、纪录片）、`origin_country` 国家或地区（电视剧、动漫、综艺），具体含义参考下方字典
+#   `genre_ids` 内容类型，具体含义参考下方字典
+#   `release_year` 发行年份，格式：YYYY，电影实际对应`release_date`字段，电视剧实际对应`first_air_date`字段，支持范围设定，如：`YYYY-YYYY`
+#   themoviedb 详情API返回的其它一级字段
+# 4. 配置多项条件时需要同时满足，一个条件需要匹配多个值是使用`,`分隔
+# 5. !条件值表示排除该值
+
+# ==================== 电影分类策略 ====================
+movie:
+  # 分类名同时也是目录名
+  动画电影:
+    # 匹配 genre_ids 内容类型，16是动画
+    genre_ids: '16'
+  动作电影:
+    # 匹配 genre_ids 内容类型，28是动作
+    genre_ids: '28'
+  喜剧电影:
+    # 匹配 genre_ids 内容类型，35是喜剧
+    genre_ids: '35'
+  科幻电影:
+    # 匹配 genre_ids 内容类型，878是科幻
+    genre_ids: '878'
+  恐怖电影:
+    # 匹配 genre_ids 内容类型，27是恐怖
+    genre_ids: '27'
+  悬疑电影:
+    # 匹配 genre_ids 内容类型，9648是悬疑
+    genre_ids: '9648'
+  爱情电影:
+    # 匹配 genre_ids 内容类型，10749是爱情
+    genre_ids: '10749'
+  犯罪电影:
+    # 匹配 genre_ids 内容类型，80是犯罪
+    genre_ids: '80'
+  战争电影:
+    # 匹配 genre_ids 内容类型，10752是战争
+    genre_ids: '10752'
+  历史电影:
+    # 匹配 genre_ids 内容类型，36是历史
+    genre_ids: '36'
+  纪录电影:
+    # 匹配 genre_ids 内容类型，99是纪录片
+    genre_ids: '99'
+  华语电影:
+    # 匹配语种
+    original_language: 'zh,cn,bo,za'
+  欧美电影:
+    # 匹配国家地区
+    production_countries: 'US,GB,FR,DE,IT,ES,CA,AU,NZ'
+  日韩电影:
+    # 匹配国家地区
+    production_countries: 'JP,KR'
+  # 未匹配以上条件时，分类为外语电影
+  外语电影:
+
+# ==================== 电视剧分类策略 ====================
+tv:
+  国漫:
+    genre_ids: '16'
+    origin_country: 'CN,TW,HK'
+  日番:
+    genre_ids: '16'
+    origin_country: 'JP'
+  韩漫:
+    genre_ids: '16'
+    origin_country: 'KR'
+  纪录片:
+    genre_ids: '99'
+  儿童:
+    genre_ids: '10762'
+  综艺:
+    genre_ids: '10764,10767'
+  都市剧:
+    genre_ids: '18'
+  古装剧:
+    genre_ids: '36'
+  刑侦剧:
+    genre_ids: '80,9648'
+  言情剧:
+    genre_ids: '10749'
+  奇幻剧:
+    genre_ids: '14,878'
+  国产剧:
+    origin_country: 'CN,TW,HK'
+  欧美剧:
+    origin_country: 'US,FR,GB,DE,ES,IT,NL,PT,RU,UK'
+  日剧:
+    origin_country: 'JP'
+  韩剧:
+    origin_country: 'KR'
+  泰剧:
+    origin_country: 'TH'
+  日韩剧:
+    origin_country: 'JP,KP,KR,TH,IN,SG'
+  未分类:
+
+# ==================== 动漫分类策略 ====================
+anime:
+  国产动漫:
+    origin_country: 'CN,TW,HK'
+  日本动漫:
+    origin_country: 'JP'
+  欧美动漫:
+    origin_country: 'US,GB,FR,DE,IT,ES,CA'
+  韩国动漫:
+    origin_country: 'KR'
+  其他动漫:
+
+# ==================== 音乐分类策略 ====================
+music:
+  华语音乐:
+    original_language: 'zh,cn'
+  欧美音乐:
+    original_language: 'en'
+  日韩音乐:
+    original_language: 'ja,ko'
+  古典音乐:
+  # 未匹配的分类
+  其他音乐:
+
+# ==================== 短剧分类策略 ====================
+short_drama:
+  国产短剧:
+    origin_country: 'CN,TW,HK'
+  海外短剧:
+    origin_country: 'US,GB,JP,KR,TH'
+  其他短剧:
+
+# ==================== 纪录片分类策略 ====================
+documentary:
+  自然纪录:
+    genre_ids: '99'
+    production_countries: 'GB,US,FR,DE'
+  历史纪录:
+    genre_ids: '99,36'
+  人文纪录:
+    genre_ids: '99'
+  国产纪录:
+    production_countries: 'CN,TW,HK'
+  其他纪录:
+
+# ==================== 综艺分类策略 ====================
+variety:
+  国产综艺:
+    origin_country: 'CN,TW,HK'
+  日韩综艺:
+    origin_country: 'JP,KR'
+  欧美综艺:
+    origin_country: 'US,GB,FR,DE,IT,ES'
+  其他综艺:
+
+# ==================== 电子书分类策略 ====================
+ebook:
+  小说:
+  技术:
+  人文社科:
+  历史:
+  其他电子书:
+
+# ==================== 漫画分类策略 ====================
+comic:
+  国漫:
+    origin_country: 'CN,TW,HK'
+  日漫:
+    origin_country: 'JP'
+  韩漫:
+    origin_country: 'KR'
+  欧美漫画:
+    origin_country: 'US,GB,FR,DE,IT,ES'
+  其他漫画:
+
+## ==================== 参考字典 ====================
+
+## genre_ids 内容类型 字典
+#	28	Action / 动作
+#	12	Adventure / 冒险
+#	16	Animation / 动画
+#	35	Comedy / 喜剧
+#	80	Crime / 犯罪
+#	99	Documentary / 纪录
+#	18	Drama / 剧情
+#	10751	Family / 家庭
+#	14	Fantasy / 奇幻
+#	36	History / 历史
+#	27	Horror / 恐怖
+#	10402	Music / 音乐
+#	9648	Mystery / 悬疑
+#	10749	Romance / 爱情
+#	878	Science Fiction / 科幻
+#	10770	TV Movie / 电视电影
+#	53	Thriller / 惊悚
+#	10752	War / 战争
+#	37	Western / 西部
+#	10762	Kids / 儿童
+#	10763	News / 新闻
+#	10764	Reality / 真人秀
+#	10765	Sci-Fi & Fantasy / 科幻奇幻
+#	10766	Soap / 肥皂剧
+#	10767	Talk / 访谈
+#	10768	War & Politics / 战争政治
+
+## original_language 语种 字典
+#	zh/cn	中文
+#	en	英语
+#	ja	日语
+#	ko	朝鲜语
+#	fr	法语
+#	de	德语
+#	es	西班牙语
+#	it	意大利语
+#	pt	葡萄牙语
+#	ru	俄语
+#	ar	阿拉伯语
+#	th	泰语
+#	vi	越南语
+#	hi	印地语
+#	tr	土耳其语
+#	nl	荷兰语
+#	pl	波兰语
+#	sv	瑞典语
+#	da	丹麦语
+#	nb	挪威语
+#	fi	芬兰语
+#	el	希腊语
+#	cs	捷克语
+#	hu	匈牙利语
+#	ro	罗马尼亚语
+#	uk	乌克兰语
+#	id	印度尼西亚语
+#	ms	马来语
+#	he	希伯来语
+
+## origin_country/production_countries 国家地区 字典
+#	CN	中国内地
+#	HK	中国香港
+#	TW	中国台湾
+#	MO	中国澳门
+#	US	美国
+#	GB	英国
+#	JP	日本
+#	KR	韩国
+#	FR	法国
+#	DE	德国
+#	IT	意大利
+#	ES	西班牙
+#	CA	加拿大
+#	AU	澳大利亚
+#	RU	俄罗斯
+#	IN	印度
+#	TH	泰国
+#	SG	新加坡
+#	MY	马来西亚
+#	VN	越南
+#	PH	菲律宾
+#	BR	巴西
+#	MX	墨西哥
+#	AR	阿根廷
+#	NL	荷兰
+#	BE	比利时
+#	CH	瑞士
+#	SE	瑞典
+#	NO	挪威
+#	DK	丹麦
+#	PL	波兰
+#	CZ	捷克
+#	TR	土耳其
+#	IL	以色列
+#	EG	埃及
+#	ZA	南非
+#	NZ	新西兰
+#	PT	葡萄牙
+#	GR	希腊
+#	SA	沙特阿拉伯
+#	PK	巴基斯坦
+#	IR	伊朗
+#	IQ	伊拉克
+#	MM	缅甸
+#	KP	朝鲜
+#	LA	老挝
+#	MN	蒙古
+#	CO	哥伦比亚
+#	CL	智利

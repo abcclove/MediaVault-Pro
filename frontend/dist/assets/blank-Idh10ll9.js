@@ -1,0 +1,1 @@
+import{q as o,bo as t,b8 as a,P as n,a0 as c}from"./index-DjAC1pTG.js";const r={},s={class:"layout-wrapper layout-blank"};function _(l,p){const e=t("RouterView");return a(),n("div",s,[c(e)])}const u=o(r,[["render",_]]);export{u as default};

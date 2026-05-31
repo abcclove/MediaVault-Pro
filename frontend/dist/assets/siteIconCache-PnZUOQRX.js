@@ -1,0 +1,1 @@
+const r=new Map,c=new Map;function u(n){const e=r.get(n);if(e){if(e.expiresAt<=Date.now()){r.delete(n);return}return e.value}}async function d(n,e){const t=String(n),o=u(t);if(o!==void 0)return o;const s=c.get(t);if(s)return s;const i=e().then(a=>(r.set(t,{expiresAt:Date.now()+6e5,value:a}),a)).finally(()=>{c.delete(t)});return c.set(t,i),i}export{d as g};

@@ -1,0 +1,2 @@
+APP_VERSION = 'v2.13.1-mv1'
+FRONTEND_VERSION = 'v2.13.1-mv1'
